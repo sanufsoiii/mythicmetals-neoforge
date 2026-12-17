@@ -30,6 +30,7 @@
     "PlayerEntityMixin",
     "PowderSnowBlockMixin",
     "RangedWeaponItemMixin",
+    "SimplySwordsCompatMixin",
     "TableBonusLootConditionMixin"
   ],
   "client": [

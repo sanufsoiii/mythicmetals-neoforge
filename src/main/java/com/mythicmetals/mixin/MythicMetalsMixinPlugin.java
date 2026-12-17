@@ -23,6 +23,7 @@ public class MythicMetalsMixinPlugin implements IMixinConfigPlugin {
             case "com.mythicmetals.mixin.DamageOverTimePowerMixin" -> mythicmetals$isModLoaded("origins");
             case "com.mythicmetals.mixin.PiglinBrainMixin" ->
                 !mythicmetals$isModLoaded("custom_piglin_bartering");
+            case "com.mythicmetals.mixin.SimplySwordsCompatMixin" -> mythicmetals$isModLoaded("simplyswords");
             default -> true;
         };
     }

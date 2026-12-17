@@ -70,7 +70,6 @@ public class MythicMetals {
             // (itemGroup.mythicmetals.main.button.port_*) are not overridden by the original jar's lang mounted from resourcepacks.
             group.addButton(portLinkButton(group, 0, "port_github", "https://github.com/sanufsoiii/mythicmetals-neoforge/issues"));
             group.addButton(portLinkButton(group, 32, "port_curseforge", "https://www.curseforge.com/minecraft/mc-mods/mythic-metals-unofficial"));
-            group.addButton(portLinkButton(group, 16, "port_modrinth", "https://modrinth.com/mod/mythic-metals-unofficial"));
             group.addButton(portLinkButton(group, 48, "port_discord", "https://discord.gg/69cKvQWScC"));
         })
         .build();
@@ -86,6 +85,20 @@ public class MythicMetals {
     public static final EntityComponentKey<CombustionCooldown> COMBUSTION_COOLDOWN = MythicAttachments.COMBUSTION_COOLDOWN;
 
     private static boolean initialized = false;
+    private static boolean toolsInitialized = false;
+    private static final java.util.List<Runnable> AFTER_TOOLS_INITIALIZED = new java.util.ArrayList<>();
+
+    public static boolean isToolsInitialized() {
+        return toolsInitialized;
+    }
+
+    public static void runAfterToolsInitialized(Runnable callback) {
+        if (toolsInitialized) {
+            callback.run();
+        } else {
+            AFTER_TOOLS_INITIALIZED.add(callback);
+        }
+    }
 
     public MythicMetals(IEventBus modBus, ModContainer container) {
         MythicAttachments.register(modBus);
@@ -127,6 +140,12 @@ public class MythicMetals {
         FieldRegistrationHandler.register(RegisterBlockEntityTypes.class, MOD_ID, false);
         MythicParticleSystem.init();
         MythicBlocks.init();
+        toolsInitialized = true;
+        if (!AFTER_TOOLS_INITIALIZED.isEmpty()) {
+            var callbacks = new java.util.ArrayList<>(AFTER_TOOLS_INITIALIZED);
+            AFTER_TOOLS_INITIALIZED.clear();
+            callbacks.forEach(Runnable::run);
+        }
         MythicDataComponents.init();
         MythicPotions.init();
         BanglumNukeHandler.init();

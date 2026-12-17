@@ -241,6 +241,25 @@ public class MythicMetalsClient {
         }
     }
 
+    private final java.util.Map<HallowedArmor, HumanoidModel<LivingEntity>> mythicmetals$armorModels = new java.util.IdentityHashMap<>();
+
+    private HumanoidModel<LivingEntity> mythicmetals$getArmorModel(HallowedArmor armor) {
+        return mythicmetals$armorModels.computeIfAbsent(armor, item -> {
+            var models = Minecraft.getInstance().getEntityModels();
+            EquipmentSlot slot = item.type.getSlot();
+            if (item instanceof com.mythicmetals.armor.TidesingerArmor) {
+                return new com.mythicmetals.client.models.TidesingerBipedModel(models.bakeLayer(MythicModelHandler.TIDESINGER), slot);
+            } else if (item instanceof com.mythicmetals.armor.BanglumArmor) {
+                return new com.mythicmetals.client.models.HelmetModel(models.bakeLayer(MythicModelHandler.BANGLUM), slot);
+            } else if (item instanceof com.mythicmetals.armor.MetallurgiumArmor) {
+                return new com.mythicmetals.client.models.HelmetModel(models.bakeLayer(MythicModelHandler.METALLURGIUM), slot);
+            } else if (item instanceof com.mythicmetals.armor.RuniteArmor) {
+                return new com.mythicmetals.client.models.HelmetModel(models.bakeLayer(MythicModelHandler.RUNITE), slot);
+            }
+            return new com.mythicmetals.client.models.HelmetModel(models.bakeLayer(MythicModelHandler.HALLOWED_ARMOR), slot);
+        });
+    }
+
     private void registerArmorRenderer(RegisterClientExtensionsEvent event) {
         Item[] armors = BuiltInRegistries.ITEM.stream()
             .filter(i -> i instanceof HallowedArmor
@@ -254,7 +273,7 @@ public class MythicMetalsClient {
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                 HallowedArmor armor = (HallowedArmor) stack.getItem();
-                var model = armor.getArmorModel();
+                var model = mythicmetals$getArmorModel(armor);
                 mythicmetals$copyProperties(original, model);
                 return model;
             }
